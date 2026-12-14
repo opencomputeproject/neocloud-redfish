@@ -17,7 +17,7 @@ changes.
 ## Files
 
 Each run set holds one zip archive for each platform, and `summary-by-profile-all-platforms.csv` with the
-counts for all four platforms. The reports are zipped because one set is about 200 MB unpacked.
+counts for all four platforms. The reports are zipped because the two sets total about 470 MB unpacked.
 
 An archive unpacks to a directory named after the platform label. That directory follows the
 `logs/<LABEL>/<profile>/<timestamp>/` layout that `tools/run-validator.sh` writes.
