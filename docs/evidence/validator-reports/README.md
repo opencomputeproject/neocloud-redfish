@@ -182,7 +182,8 @@ were kept.
 - Serial numbers, service tags, asset tags, license entitlement IDs, processor PPINs, WWNs and GUIDs
   were replaced with `id-redacted-NNNN`.
 - MAC addresses and other colon-separated hardware addresses were replaced with `mac-redacted-NNNN`, and
-  UUIDs with `uuid-redacted-NNNN`. Two well-known UEFI signature-owner GUIDs were kept.
+  UUIDs with `uuid-redacted-NNNN`. Two well-known UEFI signature-owner GUIDs were kept. The Lenovo
+  XCC reports GPU UUIDs in a shortened 8-4-4-4-8 form; those eight are `uuid-redacted-0046` to `0053`.
 - Account names were replaced with `user-redacted-NNNN`, including names that appear inside audit-log
   message text. Vendor default names such as `USERID`, `ADMIN` and `root` were kept.
 - Certificate bodies, certificate fingerprints and key material were replaced with `[REDACTED]`.
