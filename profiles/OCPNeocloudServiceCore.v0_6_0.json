@@ -130,7 +130,17 @@
         },
         "FirmwareVersion": {
           "ReadRequirement": "Mandatory",
-          "Purpose": "Firmware band, not model, decides the Redfish tree: HMC 25.02 enumerates 25 firmware components, 25.05 and 26.04 enumerate 34 [live]. Clients key norms on this value."
+          "Purpose": "Firmware band, not model, decides the Redfish tree: HMC 25.02 enumerates 25 firmware components, 25.05 and 26.04 enumerate 34 [live]. Clients key norms on this value. Recommended on a ManagerType Service manager (the HGX fabric manager has none [validator 2026-11]), whose software version belongs in FirmwareInventory.",
+          "ConditionalRequirements": [
+            {
+              "CompareProperty": "ManagerType",
+              "CompareType": "AnyOf",
+              "CompareValues": [
+                "Service"
+              ],
+              "ReadRequirement": "Recommended"
+            }
+          ]
         },
         "Status": {
           "ReadRequirement": "Mandatory",
@@ -329,15 +339,50 @@
         "Created": {
           "ReadRequirement": "Mandatory"
         },
-        "Severity": {
+        "EntryType": {
           "ReadRequirement": "Mandatory"
+        },
+        "Severity": {
+          "ReadRequirement": "Recommended",
+          "Purpose": "Mandatory on EntryType Event.",
+          "ConditionalRequirements": [
+            {
+              "CompareProperty": "EntryType",
+              "CompareType": "AnyOf",
+              "CompareValues": [
+                "Event"
+              ],
+              "ReadRequirement": "Mandatory"
+            }
+          ]
         },
         "Message": {
-          "ReadRequirement": "Mandatory"
+          "ReadRequirement": "Recommended",
+          "Purpose": "Mandatory on EntryType Event.",
+          "ConditionalRequirements": [
+            {
+              "CompareProperty": "EntryType",
+              "CompareType": "AnyOf",
+              "CompareValues": [
+                "Event"
+              ],
+              "ReadRequirement": "Mandatory"
+            }
+          ]
         },
         "MessageId": {
-          "ReadRequirement": "Mandatory",
-          "Purpose": "Accelerator RAS events (XID, SXID, strap mismatch) arrive today as free text inside ResourceEvent.1.0.ResourceErrorsDetected [rec]. A MessageId from an accelerator RAS registry (OCPAcceleratorRAS, AcceleratorFabric) is what makes them alertable."
+          "ReadRequirement": "Recommended",
+          "Purpose": "Mandatory on EntryType Event. Accelerator RAS events (XID, SXID, strap mismatch) arrive today as free text inside ResourceEvent.1.0.ResourceErrorsDetected [rec]. A MessageId from an accelerator RAS registry (OCPAcceleratorRAS, AcceleratorFabric) is what makes them alertable. Dump, journal, FDR and diagnostic entries are data-capture records, not registry messages [validator 2026-11].",
+          "ConditionalRequirements": [
+            {
+              "CompareProperty": "EntryType",
+              "CompareType": "AnyOf",
+              "CompareValues": [
+                "Event"
+              ],
+              "ReadRequirement": "Mandatory"
+            }
+          ]
         },
         "MessageArgs": {
           "ReadRequirement": "Recommended"

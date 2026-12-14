@@ -43,22 +43,23 @@ read from datasheets.
 | `docs/dmtf-proposals.md` | Schema and registry proposals to DMTF and OCP that this evidence justifies |
 | `docs/evidence/` | Live fleet evidence and recorded-tree / validator evidence |
 | `docs/research/` | OCP/DMTF landscape (Sept 2026) and the BMC research this builds on |
-| `tools/` | `run-validator.sh` (validator against a recorded tree), `evidence_matrix.py` (profile vs recording) |
+| `tools/` | `run-validator.sh` (validator against a live BMC or a recorded tree), `evidence_matrix.py` (profile vs recording) |
 
 ## Validate
 
+Operators running this against their own fleet: start with [`docs/RUN-THE-VALIDATOR.md`](docs/RUN-THE-VALIDATOR.md) (one page).
+
 ```bash
-pip install redfish_interop_validator
-# against a recording in DMTF mockup layout (see docs/evidence/recorded-tree-evidence.md):
+pip install redfish_interop_validator==3.0.5
+# live BMC, GET-only, an account with the ReadOnly role; "all" = ServiceCore, Platform, Accelerator, one report each
+RF_USER=<ro-user> RF_PASSWORD=<pw> tools/run-validator.sh all https://<bmc>
+# a recording in DMTF mockup layout (see docs/evidence/recorded-tree-evidence.md), no hardware needed
 MOCKUP_SERVER=/path/to/Redfish-Mockup-Server/redfishMockupServer.py \
   tools/run-validator.sh profiles/OCPNeocloudAccelerator.v0_6_0.json /path/to/recording
 ```
 
-Against a live BMC (GET-only, a read-only account):
-
-```bash
-rf_interop_validator -r https://<bmc> -u <ro-user> -p <pw> --nooemcheck profiles/OCPNeocloudAccelerator.v0_6_0.json
-```
+Do not point `rf_interop_validator` at `profiles/` directly: it resolves `RequiredProfiles` only in the
+profile's own directory, and the composed OCP profiles live in `profiles/upstream/`. The script assembles both.
 
 ## Provenance
 
