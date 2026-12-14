@@ -32,9 +32,8 @@ jobs:
       - name: Smoke-run the validator against the DMTF public mockup bundle (schema and composition only)
         run: |
           git clone --depth 1 https://github.com/DMTF/Redfish-Mockup-Server mock
-          git clone --depth 1 https://github.com/DMTF/Redfish-Mockup-Bundle bundle || true
-          MOCK=$(ls -d bundle/public-rackmount1 2>/dev/null || ls -d mock/public-rackmount1 2>/dev/null || true)
-          if [ -n "$MOCK" ]; then MOCKUP_SERVER=mock/redfishMockupServer.py LABEL=public-rackmount1 tools/run-validator.sh profiles/OCPNeocloudPlatform.v0_6_0.json "$MOCK"; fi
+          pip install -r mock/requirements.txt
+          MOCKUP_SERVER=mock/redfishMockupServer.py LABEL=public-rackmount1 tools/run-validator.sh all mock/public-rackmount1
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: validator-reports, path: logs/ }

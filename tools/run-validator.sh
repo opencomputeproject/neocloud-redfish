@@ -15,6 +15,7 @@
 # if you will share the reports), TIMEOUT (seconds per request, default 30), PORT (mockup server port, default 8443).
 #
 # Requires: pip install redfish_interop_validator==3.0.5 (3.0.0 crashes on this family's UseCase requirements).
+# Recordings also need the DMTF Redfish-Mockup-Server and its dependencies (pip install -r requirements.txt in its clone).
 # The validator resolves RequiredProfiles by file name in the profile's own directory, so the family and
 # profiles/upstream/ are assembled into a temp dir first: do not point rf_interop_validator at profiles/ directly.
 set -euo pipefail
@@ -37,7 +38,7 @@ if [ "$PROFILE_ARG" = all ]; then PROFILES=("${FAMILY[@]}"); else PROFILES=("$(b
 
 WORK=$(mktemp -d)
 BMC=
-trap '[ -n "$BMC" ] && kill "$BMC" 2>/dev/null; rm -rf "$WORK"' EXIT
+trap 'if [ -n "$BMC" ]; then kill "$BMC" 2>/dev/null || true; fi; rm -rf "$WORK"' EXIT
 cp "$HERE"/profiles/*.json "$HERE"/profiles/upstream/*.json "$WORK"/
 for p in "${PROFILES[@]}"; do [ -f "$WORK/$p" ] || { echo "no such profile in profiles/: $p" >&2; exit 2; }; done
 
@@ -53,7 +54,9 @@ case "$TARGET" in
     MOCKUP_SERVER=${MOCKUP_SERVER:-redfishMockupServer.py}
     python3 "$MOCKUP_SERVER" -D "$TARGET" -H 127.0.0.1 -p "$PORT" $SHORT &
     BMC=$!
-    for _ in $(seq 1 20); do curl -fs "http://127.0.0.1:${PORT}/redfish/v1/" >/dev/null && break; sleep 0.5; done
+    UP=
+    for _ in $(seq 1 20); do curl -fs "http://127.0.0.1:${PORT}/redfish/v1/" >/dev/null && { UP=1; break; }; sleep 0.5; done
+    [ -n "$UP" ] || { echo "mockup server did not start on port $PORT (pip install -r requirements.txt in the Redfish-Mockup-Server clone)" >&2; exit 2; }
     RHOST="http://127.0.0.1:${PORT}"; USER_=x; PASS_=x; MODE=recording ;;
 esac
 
