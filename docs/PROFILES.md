@@ -24,7 +24,7 @@ requirement per property, so one run tests the whole tree.
 Why three files rather than one: the fleet shows the two surfaces fail independently. Supermicro's
 BMC passes the accelerator tier and fails a handful of service items; Dell's iDRAC passes the service
 and platform tiers and fails the accelerator tier on HBM ECC and Ports; Lenovo's XCC passes platform
-and has no accelerator surface at all. Separate files make each vendor's gap legible instead of one
+and lists its GPUs as Processors with almost no accelerator content (no `Status`, `Metrics` or `MemorySummary`). Separate files make each vendor's gap legible instead of one
 red "fail".
 
 ## Two conformance levels, expressed by ReadRequirement
@@ -59,9 +59,31 @@ Fabric, Switch, PowerSubsystem vs legacy Power); when present, its listed conten
 | Protocol MinVersion 1.15 (was 1.16) | AMI MegaRAC fleet at 1.15.1; newer features are IfImplemented/Recommended [sweep] |
 | `SchemaDefinition` v1_10_0, `ProfileType: Conformance` | DSP0272 1.10.0 (2026.1); validator 3.0.0 |
 
+## Revisions after the live validator runs (2026-11)
+
+Live runs of Redfish-Interop-Validator 3.0.5 against one unit each of Supermicro and Gigabyte HGX B200,
+Dell XE9680 (H100) and Lenovo SR680a V3 (H200) found five requirements whose scope was wrong rather
+than the BMCs. Each is now a `ConditionalRequirements` entry, so the vendor asks that remain are real:
+
+| Requirement | Was | Now | Still failing (a real gap) |
+|---|---|---|---|
+| Accelerator `Port.LinkStatus`; `PortMetrics.RXBytes/TXBytes/RXErrors` | Mandatory on every port of a GPU, including HGX `PCIe_0` | Recommended on `PortProtocol` PCIe ports, and on port metrics that carry `PCIeErrors` | NVLink ports without them |
+| Accelerator `Fabric.Status` | Mandatory on every Fabric, including the eight HGX `PCIeRetimerTopology` fabrics | Recommended when `FabricType` is PCIe | `HGX_NVLinkFabric_0` (NVIDIA) |
+| ServiceCore and Accelerator `LogEntry.MessageId`, `Severity`, `Message` | Mandatory on every entry, including dump, journal, FDR and diagnostic captures | Mandatory when `EntryType` is Event; `Created` and `EntryType` stay Mandatory | event entries without them (Lenovo audit log, if it is Event-typed) |
+| Accelerator `MetricReportDefinition.MetricReport` | Mandatory on every definition | Recommended when disabled; Mandatory on enabled Periodic and OnRequest | an enabled periodic definition with no report |
+| ServiceCore `Manager.FirmwareVersion` | Mandatory on every manager, including `HGX_FabricManager_0` | Recommended when `ManagerType` is Service | none observed |
+
+Some of the same failures still appear in a run, attributed to the **upstream** profiles this family
+composes. They are upstream issues, not vendor bugs, and are listed under open items below.
+
 ## Validate
 
+Step-by-step for operators: [`RUN-THE-VALIDATOR.md`](RUN-THE-VALIDATOR.md).
+
 ```bash
+# against a live BMC (GET-only, ReadOnly account); "all" writes one report per profile
+RF_USER=<ro-user> RF_PASSWORD=<pw> tools/run-validator.sh all https://<bmc>
+
 # against a recording in DMTF mockup layout: starts the DMTF mockup server on 127.0.0.1:8443 and runs the validator
 MOCKUP_SERVER=/path/to/Redfish-Mockup-Server/redfishMockupServer.py \
   tools/run-validator.sh profiles/OCPNeocloudAccelerator.v0_6_0.json /path/to/recording
@@ -78,7 +100,12 @@ account, redact serials, tags, hostnames, MACs and UUIDs, and keep every metric 
 
 1. **UBB → MAS rename** (ocp-hm-system-gpu-management PR #64): update `RequiredProfiles` when it lands.
 2. **Dell HBM ECC**: `MemoryMetrics.LifeTime` is Mandatory and iDRAC9 7.20 fails it. Confirm on iDRAC10 (its Telemetry Reference Guide documents a GPU Statistics report with SBE/DBE counters) and raise with Dell for iDRAC9.
-3. **Lenovo XCC** exposes no accelerator surface (no HMC aggregation). Raise with Lenovo/NVIDIA: the SR680a V3 is an HGX H200 system without the HGX Redfish tree.
+3. **Lenovo XCC** exposes no HMC managers. XCC 10.11 lists the GPUs as `Systems/1/Processors/GPU1..8`, but without `Status`, `Metrics`, `MemorySummary` or `EnvironmentMetrics.TemperatureCelsius`, so the accelerator use cases have almost nothing to test [validator 2026-11]. Raise with Lenovo/NVIDIA: the SR680a V3 is an HGX H200 system without the HGX Redfish tree.
 4. **`LinkStatus` enum** on the NVIDIA HMC (`"OK"` vs `LinkUp`): raise with NVIDIA.
-5. **Second machines**: every recording is one machine per platform; the profile's Core floor should be re-run on a second unit per OEM and on Gigabyte/ASUS/MSI HGX units before it is proposed as approved.
+5. **Second machines**: every recording and live run is one machine per platform. Gigabyte HGX B200 was run live in 2026-11; the Core floor should still be re-run on a second unit per OEM and on ASUS/MSI HGX units before it is proposed as approved.
 6. **Registry mapping**: the XID/SXID code → MessageId table remains the open work item with the System GPU Management workstream; `VendorCode` (2026.2) may make a full mapping unnecessary.
+7. **Upstream scope issues the live runs expose** (file with the owning workstreams):
+   - OCP Service Baseline 1.0.0 requires `MessageId` on every entry under `Managers/*/LogServices`, which includes the HGX BMC's Dump and Journal entries. It also requires `FirmwareVersion`, `DateTime`, `UUID` and other properties on every Manager, including `HGX_FabricManager_0`.
+   - OCP Baseline Hardware Management 1.0.1 (pulled in by Server 1.0.0) requires `Severity` and `Message` on every LogEntry and `FirmwareVersion` on every Manager. Version 1.1.x already scopes Manager to BMC, RackManager and EnclosureManager; Server 1.0.0 should move to it.
+   - OCP_UBB_BaselineManagement 2.0.0 requires `MetricReport` on every MetricReportDefinition, including disabled and OnChange definitions.
+   - DSP0272 defines the `PortProtocol` use case type as reading the parent Port's `Protocol` property, but Port's property is `PortProtocol`. Redfish-Interop-Validator 3.0.5 follows the text, so a `PortProtocol` use case never matches. This family works around it with `PCIeErrors` on PortMetrics. Raise with DMTF.

@@ -11,12 +11,10 @@ jobs:
         run: |
           python build_profiles.py
           git diff --exit-code -- profiles registries
+      # Pinned: 3.0.0 crashed on UseCaseType requirements; 3.0.5 fixes it (SystemUnderTest.get_resource_data exists),
+      # and the old sed workaround would now break use-case matching silently. Keep in step with docs/RUN-THE-VALIDATOR.md.
       - name: Install the DMTF validator (carries the DSP0272 profile schema)
-        run: pip install redfish_interop_validator jsonschema
-      - name: Work around Redfish-Interop-Validator 3.0.0 UseCaseType crash (get_resource_data -> get_resource)
-        run: |
-          P=$(python -c "import redfish_interop_validator,os; print(os.path.dirname(redfish_interop_validator.__file__))")
-          sed -i "s/sut.get_resource_data(parent_uri)/sut.get_resource(parent_uri)/" "$P/profile.py"
+        run: pip install redfish_interop_validator==3.0.5 jsonschema
       - name: Every profile in the family and every composed upstream profile conforms to the DSP0272 schema
         run: |
           python - <<'PY'
@@ -34,9 +32,8 @@ jobs:
       - name: Smoke-run the validator against the DMTF public mockup bundle (schema and composition only)
         run: |
           git clone --depth 1 https://github.com/DMTF/Redfish-Mockup-Server mock
-          git clone --depth 1 https://github.com/DMTF/Redfish-Mockup-Bundle bundle || true
-          MOCK=$(ls -d bundle/public-rackmount1 2>/dev/null || ls -d mock/public-rackmount1 2>/dev/null || true)
-          if [ -n "$MOCK" ]; then MOCKUP_SERVER=mock/redfishMockupServer.py tools/run-validator.sh profiles/OCPNeocloudPlatform.v0_6_0.json "$MOCK"; fi
+          pip install -r mock/requirements.txt
+          MOCKUP_SERVER=mock/redfishMockupServer.py LABEL=public-rackmount1 tools/run-validator.sh all mock/public-rackmount1
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: validator-reports, path: logs/ }

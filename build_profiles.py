@@ -39,6 +39,18 @@ def S(**kw):
     d = {"ReadRequirement": "Supported"}; d.update(kw); return d
 
 
+def when(prop, values, req="Mandatory", compare="AnyOf", **kw):
+    """One ConditionalRequirements item: `req` applies when the resource's `prop` matches `values`."""
+    d = {"CompareProperty": prop, "CompareType": compare, "CompareValues": values, "ReadRequirement": req}
+    d.update(kw)
+    return d
+
+
+# Event-type LogEntry selector: MessageId, Severity and Message are required on events, not on data-capture records
+# (dump, journal, FDR, diagnostic) [validator 2026-11: HGX Dump/Journal/FDR, Lenovo DiagnosticLog].
+EVENT_ENTRY = [when("EntryType", ["Event"])]
+
+
 def status(conditions=True):
     p = {"Health": M(), "State": M()}
     if conditions:
@@ -113,7 +125,8 @@ service_core["Resources"] = {
     }),
     "Manager": M(PropertyRequirements={
         "ManagerType": M(),
-        "FirmwareVersion": M(Purpose="Firmware band, not model, decides the Redfish tree: HMC 25.02 enumerates 25 firmware components, 25.05 and 26.04 enumerate 34 [live]. Clients key norms on this value."),
+        "FirmwareVersion": M(Purpose="Firmware band, not model, decides the Redfish tree: HMC 25.02 enumerates 25 firmware components, 25.05 and 26.04 enumerate 34 [live]. Clients key norms on this value. Recommended on a ManagerType Service manager (the HGX fabric manager has none [validator 2026-11]), whose software version belongs in FirmwareInventory.",
+                             ConditionalRequirements=[when("ManagerType", ["Service"], "Recommended")]),
         "Status": M(PropertyRequirements={
             "Health": M(),
             "State": M(Purpose="Subordinate managers (an accelerator management controller aggregated by the host BMC) shall appear as Manager members, and their unavailability shall be expressed here (UnavailableOffline or Absent) rather than only as HTTP 503 on their subtree. Two HGX trays detached in six weeks (A1-69 Aug 2026, undetected 9 days; A1-17 2026-09-20) while the host BMC answered 200 [live]."),
@@ -145,8 +158,11 @@ service_core["Resources"] = {
         "Entries": M(), "LogPurposes": R(), "ServiceEnabled": R(), "DateTime": R()},
         ActionRequirements={"ClearLog": R()}),
     "LogEntry": M(PropertyRequirements={
-        "Created": M(), "Severity": M(), "Message": M(),
-        "MessageId": M(Purpose="Accelerator RAS events (XID, SXID, strap mismatch) arrive today as free text inside ResourceEvent.1.0.ResourceErrorsDetected [rec]. A MessageId from an accelerator RAS registry (OCPAcceleratorRAS, AcceleratorFabric) is what makes them alertable."),
+        "Created": M(), "EntryType": M(),
+        "Severity": R(Purpose="Mandatory on EntryType Event.", ConditionalRequirements=EVENT_ENTRY),
+        "Message": R(Purpose="Mandatory on EntryType Event.", ConditionalRequirements=EVENT_ENTRY),
+        "MessageId": R(Purpose="Mandatory on EntryType Event. Accelerator RAS events (XID, SXID, strap mismatch) arrive today as free text inside ResourceEvent.1.0.ResourceErrorsDetected [rec]. A MessageId from an accelerator RAS registry (OCPAcceleratorRAS, AcceleratorFabric) is what makes them alertable. Dump, journal, FDR and diagnostic entries are data-capture records, not registry messages [validator 2026-11].",
+                       ConditionalRequirements=EVENT_ENTRY),
         "MessageArgs": R(), "OriginOfCondition": R(), "Originator": R(), "OriginatorType": R(),
         "AdditionalDataURI": R(Purpose="CPER / diagnostic payload per OCP GPU & Accelerator RAS Requirements 1.7."),
         "VendorCode": R(Purpose="Redfish 2026.2 (LogEntry v1.22, Condition, Event, Message) added VendorCode: the standard place for an NVIDIA XID/SXID or AMD RAS code alongside a neutral MessageId, instead of free text. Neocloud-Trusted."),
@@ -327,12 +343,15 @@ hbm_memory_metrics = {
         "PredictedMediaLifeLeftPercent": R(), "RemainingSpareBlockPercentage": R(),
         "AlarmTrips": R(PropertyRequirements={"CorrectableECCError": R(), "UncorrectableECCError": R(), "SpareBlock": R(), "Temperature": R()})}),
 }
+PCIE_PORT_METRICS = [when("PCIeErrors", [], "Recommended", compare="Present",
+                         Purpose="A port reporting PCIeErrors is the accelerator's PCIe port; the scale-up counters are Recommended there.")]
 accel_port = M(
     UseCaseTitle="Accelerator Port", UseCaseType="ProcessorType", UseCaseKeyValues=ACCEL, UseCaseComparison="AnyOf",
-    Purpose="NVLink (or other scale-up) ports of an accelerator. 19 per GPU plus NVSwitch ports on HGX B200 [rec].",
+    Purpose="NVLink (or other scale-up) ports of an accelerator: 18 NVLink ports per GPU on HGX B200, plus one PCIe port that the scale-up content does not apply to [rec, validator 2026-11].",
     PropertyRequirements={
         "PortProtocol": M(), "PortType": R(),
-        "LinkStatus": M(Purpose="The HMC reports 'OK' where DSP2046 defines LinkUp/LinkDown [rec]; clients treat any value other than LinkDown/NoLink as up until the enum is fixed. Firmware misreporting of link state has been documented on GB200; corroborate with error counters [gap 8.7]."),
+        "LinkStatus": M(Purpose="Scale-up ports. The HMC reports 'OK' where DSP2046 defines LinkUp/LinkDown [rec]; clients treat any value other than LinkDown/NoLink as up until the enum is fixed. Firmware misreporting of link state has been documented on GB200; corroborate with error counters [gap 8.7]. Recommended on the accelerator's own PCIe port (HGX PCIe_0, one per GPU, has none [validator 2026-11]): its link health is ProcessorMetrics.PCIeInterface and PCIeErrors.",
+                        ConditionalRequirements=[when("PortProtocol", ["PCIe"], "Recommended")]),
         "LinkState": R(Purpose="Not present in the HMC port reports [rec]."),
         "CurrentSpeedGbps": M(), "MaxSpeedGbps": R(), "Metrics": M(),
         "LinkTransitionIndicator": R(),
@@ -342,7 +361,11 @@ accel_port_metrics = M(
     UseCaseTitle="Accelerator PortMetrics", UseCaseType="ProcessorType", UseCaseKeyValues=ACCEL, UseCaseComparison="AnyOf",
     Purpose="Standard counters exist for bytes and RXErrors; the counters the fleet alerts on - link-downed, unintentional link-down, error recovery, symbol errors, effective BER, malformed packets, training/runtime errors - are Oem.Nvidia today [rec, live: NVSwitch link-down counters up to 978 per switch]. These are the DMTF proposal (see docs/dmtf-proposals.md).",
     PropertyRequirements={
-        "RXBytes": M(), "TXBytes": M(), "RXErrors": M(), "TXErrors": R(),
+        # PortMetrics cannot see its Port's PortProtocol (the DSP0272 PortProtocol use case reads Port.Protocol, which
+        # does not exist), so a PCIe port is recognised by its own PCIeErrors object.
+        "RXBytes": M(ConditionalRequirements=PCIE_PORT_METRICS), "TXBytes": M(ConditionalRequirements=PCIE_PORT_METRICS),
+        "RXErrors": M(ConditionalRequirements=PCIE_PORT_METRICS), "TXErrors": R(),
+        "PCIeErrors": R(Purpose="On the accelerator's PCIe port, the standard AER counters (CorrectableErrorCount, NonFatalErrorCount, FatalErrorCount) take the place of the scale-up byte and error counters."),
         "Networking": R(PropertyRequirements={"RXFrames": R(), "TXFrames": R(), "TXDiscards": R()}),
     })
 
@@ -371,7 +394,9 @@ accel["Resources"] = {
     "Switch": IF(Purpose="NVSwitch or other scale-up switch inside the accelerator subsystem.", PropertyRequirements={
         "SwitchType": M(), "Ports": M(), "Status": status(), "FirmwareVersion": R(), "Metrics": R(), "Model": R()}),
     "Fabric": IF(Purpose="Intra-node scale-up fabric only. Rack-scale NVLink (NVL72) is owned by NVIDIA NMX-C/GFM outside the Redfish tree [gap 8.7].", PropertyRequirements={
-        "FabricType": M(), "Switches": M(), "Status": status()}),
+        "FabricType": M(), "Switches": M(),
+        "Status": dict(status(), Purpose="Mandatory on the scale-up fabric. Recommended on PCIe topology fabrics (HGX exposes eight PCIeRetimerTopology fabrics without Status [validator 2026-11]), which are not the scale-up fabric this resource is about.",
+                       ConditionalRequirements=[when("FabricType", ["PCIe"], "Recommended")])}),
     "PCIeDevice": R(PropertyRequirements={
         "Status": M(PropertyRequirements={"State": M(Purpose="Absent / UnavailableOffline is the standard device-left-the-bus signal (DSP0266 s9.11)."), "Health": M()}),
         "PCIeInterface": R(PropertyRequirements={"LanesInUse": R(), "MaxLanes": R(), "PCIeType": R()}),
@@ -380,7 +405,10 @@ accel["Resources"] = {
         "ServiceEnabled": M(), "MetricReportDefinitions": M(), "MetricReports": M(), "MinCollectionInterval": M(),
         "SupportedCollectionFunctions": R(), "Triggers": R(), "Status": R()}),
     "MetricReportDefinition": IF(PropertyRequirements={
-        "MetricReport": M(),
+        "MetricReport": R(Purpose="Mandatory on an enabled Periodic or OnRequest definition. A disabled definition, or an OnChange definition that has not fired, has no report to link (Dell 24, Lenovo 7 *Event, Gigabyte 6 [validator 2026-11]). OCP_UBB_BaselineManagement 2.0.0 still requires it on every definition.",
+                          ConditionalRequirements=[when("MetricReportDefinitionEnabled", [False], "Recommended", compare="Equal"),
+                                                   when("MetricReportDefinitionType", ["Periodic", "OnRequest"])]),
+        "MetricReportDefinitionEnabled": R(),
         "MetricReportDefinitionType": M(Comparison="AnyOf", Values=["Periodic", "OnChange", "OnRequest"]),
         "ReportUpdates": R(), "Metrics": R(), "Status": R()}),
     "MetricReport": IF(PropertyRequirements={
@@ -388,7 +416,7 @@ accel["Resources"] = {
         "Timestamp": R(Purpose="Null on every HMC report; each MetricValue carries its own Timestamp and an Oem.Nvidia.MetricValueStale flag instead [rec]. Values are strings, including 'NA' for absent [rec]."),
         "MetricValues": M(PropertyRequirements={"MetricProperty": M(), "MetricValue": M(), "Timestamp": R(), "MetricId": R()})}),
     "Triggers": IF(PropertyRequirements={"MetricType": R(), "NumericThresholds": R(), "MetricProperties": R()}),
-    "LogEntry": R(Purpose="Accelerator event log entries shall use a MessageId from an accelerator RAS registry (OCPAcceleratorRAS, AcceleratorFabric) rather than free text in a ResourceEvent message [rec], carry the vendor code in VendorCode (2026.2), and carry CPER payloads per OCP GPU & Accelerator RAS Requirements 1.7.", PropertyRequirements={"MessageId": M(), "Severity": M(), "Created": M(), "VendorCode": R(), "OriginOfCondition": R(), "DiagnosticDataType": R(), "AdditionalDataURI": R()}),
+    "LogEntry": R(Purpose="Accelerator event log entries shall use a MessageId from an accelerator RAS registry (OCPAcceleratorRAS, AcceleratorFabric) rather than free text in a ResourceEvent message [rec], carry the vendor code in VendorCode (2026.2), and carry CPER payloads per OCP GPU & Accelerator RAS Requirements 1.7.", PropertyRequirements={"MessageId": R(Purpose="Mandatory on EntryType Event; data-capture entries (dump, journal, FDR, diagnostic) are not registry messages.", ConditionalRequirements=EVENT_ENTRY), "Severity": R(Purpose="Mandatory on EntryType Event.", ConditionalRequirements=EVENT_ENTRY), "Created": M(), "EntryType": M(), "VendorCode": R(), "OriginOfCondition": R(), "DiagnosticDataType": R(), "AdditionalDataURI": R()}),
 }
 accel["Registries"] = {
     "OCPAcceleratorRAS": {"MinVersion": "1.0.0", "Repository": "github.com/opencomputeproject/neocloud-redfish/registries",

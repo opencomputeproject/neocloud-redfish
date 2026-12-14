@@ -491,7 +491,7 @@
             "Accelerator"
           ],
           "UseCaseComparison": "AnyOf",
-          "Purpose": "NVLink (or other scale-up) ports of an accelerator. 19 per GPU plus NVSwitch ports on HGX B200 [rec].",
+          "Purpose": "NVLink (or other scale-up) ports of an accelerator: 18 NVLink ports per GPU on HGX B200, plus one PCIe port that the scale-up content does not apply to [rec, validator 2026-11].",
           "PropertyRequirements": {
             "PortProtocol": {
               "ReadRequirement": "Mandatory"
@@ -501,7 +501,17 @@
             },
             "LinkStatus": {
               "ReadRequirement": "Mandatory",
-              "Purpose": "The HMC reports 'OK' where DSP2046 defines LinkUp/LinkDown [rec]; clients treat any value other than LinkDown/NoLink as up until the enum is fixed. Firmware misreporting of link state has been documented on GB200; corroborate with error counters [gap 8.7]."
+              "Purpose": "Scale-up ports. The HMC reports 'OK' where DSP2046 defines LinkUp/LinkDown [rec]; clients treat any value other than LinkDown/NoLink as up until the enum is fixed. Firmware misreporting of link state has been documented on GB200; corroborate with error counters [gap 8.7]. Recommended on the accelerator's own PCIe port (HGX PCIe_0, one per GPU, has none [validator 2026-11]): its link health is ProcessorMetrics.PCIeInterface and PCIeErrors.",
+              "ConditionalRequirements": [
+                {
+                  "CompareProperty": "PortProtocol",
+                  "CompareType": "AnyOf",
+                  "CompareValues": [
+                    "PCIe"
+                  ],
+                  "ReadRequirement": "Recommended"
+                }
+              ]
             },
             "LinkState": {
               "ReadRequirement": "Recommended",
@@ -552,16 +562,47 @@
           "Purpose": "Standard counters exist for bytes and RXErrors; the counters the fleet alerts on - link-downed, unintentional link-down, error recovery, symbol errors, effective BER, malformed packets, training/runtime errors - are Oem.Nvidia today [rec, live: NVSwitch link-down counters up to 978 per switch]. These are the DMTF proposal (see docs/dmtf-proposals.md).",
           "PropertyRequirements": {
             "RXBytes": {
-              "ReadRequirement": "Mandatory"
+              "ReadRequirement": "Mandatory",
+              "ConditionalRequirements": [
+                {
+                  "CompareProperty": "PCIeErrors",
+                  "CompareType": "Present",
+                  "CompareValues": [],
+                  "ReadRequirement": "Recommended",
+                  "Purpose": "A port reporting PCIeErrors is the accelerator's PCIe port; the scale-up counters are Recommended there."
+                }
+              ]
             },
             "TXBytes": {
-              "ReadRequirement": "Mandatory"
+              "ReadRequirement": "Mandatory",
+              "ConditionalRequirements": [
+                {
+                  "CompareProperty": "PCIeErrors",
+                  "CompareType": "Present",
+                  "CompareValues": [],
+                  "ReadRequirement": "Recommended",
+                  "Purpose": "A port reporting PCIeErrors is the accelerator's PCIe port; the scale-up counters are Recommended there."
+                }
+              ]
             },
             "RXErrors": {
-              "ReadRequirement": "Mandatory"
+              "ReadRequirement": "Mandatory",
+              "ConditionalRequirements": [
+                {
+                  "CompareProperty": "PCIeErrors",
+                  "CompareType": "Present",
+                  "CompareValues": [],
+                  "ReadRequirement": "Recommended",
+                  "Purpose": "A port reporting PCIeErrors is the accelerator's PCIe port; the scale-up counters are Recommended there."
+                }
+              ]
             },
             "TXErrors": {
               "ReadRequirement": "Recommended"
+            },
+            "PCIeErrors": {
+              "ReadRequirement": "Recommended",
+              "Purpose": "On the accelerator's PCIe port, the standard AER counters (CorrectableErrorCount, NonFatalErrorCount, FatalErrorCount) take the place of the scale-up byte and error counters."
             },
             "Networking": {
               "ReadRequirement": "Recommended",
@@ -640,7 +681,18 @@
               "ReadRequirement": "Recommended",
               "Purpose": "Active-fault list without log scraping [gap 8.4]. Not populated by any BMC in the fleet today [rec]; Recommended so the ask is on record."
             }
-          }
+          },
+          "Purpose": "Mandatory on the scale-up fabric. Recommended on PCIe topology fabrics (HGX exposes eight PCIeRetimerTopology fabrics without Status [validator 2026-11]), which are not the scale-up fabric this resource is about.",
+          "ConditionalRequirements": [
+            {
+              "CompareProperty": "FabricType",
+              "CompareType": "AnyOf",
+              "CompareValues": [
+                "PCIe"
+              ],
+              "ReadRequirement": "Recommended"
+            }
+          ]
         }
       }
     },
@@ -709,7 +761,30 @@
       "ReadRequirement": "IfImplemented",
       "PropertyRequirements": {
         "MetricReport": {
-          "ReadRequirement": "Mandatory"
+          "ReadRequirement": "Recommended",
+          "Purpose": "Mandatory on an enabled Periodic or OnRequest definition. A disabled definition, or an OnChange definition that has not fired, has no report to link (Dell 24, Lenovo 7 *Event, Gigabyte 6 [validator 2026-11]). OCP_UBB_BaselineManagement 2.0.0 still requires it on every definition.",
+          "ConditionalRequirements": [
+            {
+              "CompareProperty": "MetricReportDefinitionEnabled",
+              "CompareType": "Equal",
+              "CompareValues": [
+                false
+              ],
+              "ReadRequirement": "Recommended"
+            },
+            {
+              "CompareProperty": "MetricReportDefinitionType",
+              "CompareType": "AnyOf",
+              "CompareValues": [
+                "Periodic",
+                "OnRequest"
+              ],
+              "ReadRequirement": "Mandatory"
+            }
+          ]
+        },
+        "MetricReportDefinitionEnabled": {
+          "ReadRequirement": "Recommended"
         },
         "MetricReportDefinitionType": {
           "ReadRequirement": "Mandatory",
@@ -779,12 +854,37 @@
       "Purpose": "Accelerator event log entries shall use a MessageId from an accelerator RAS registry (OCPAcceleratorRAS, AcceleratorFabric) rather than free text in a ResourceEvent message [rec], carry the vendor code in VendorCode (2026.2), and carry CPER payloads per OCP GPU & Accelerator RAS Requirements 1.7.",
       "PropertyRequirements": {
         "MessageId": {
-          "ReadRequirement": "Mandatory"
+          "ReadRequirement": "Recommended",
+          "Purpose": "Mandatory on EntryType Event; data-capture entries (dump, journal, FDR, diagnostic) are not registry messages.",
+          "ConditionalRequirements": [
+            {
+              "CompareProperty": "EntryType",
+              "CompareType": "AnyOf",
+              "CompareValues": [
+                "Event"
+              ],
+              "ReadRequirement": "Mandatory"
+            }
+          ]
         },
         "Severity": {
-          "ReadRequirement": "Mandatory"
+          "ReadRequirement": "Recommended",
+          "Purpose": "Mandatory on EntryType Event.",
+          "ConditionalRequirements": [
+            {
+              "CompareProperty": "EntryType",
+              "CompareType": "AnyOf",
+              "CompareValues": [
+                "Event"
+              ],
+              "ReadRequirement": "Mandatory"
+            }
+          ]
         },
         "Created": {
+          "ReadRequirement": "Mandatory"
+        },
+        "EntryType": {
           "ReadRequirement": "Mandatory"
         },
         "VendorCode": {
