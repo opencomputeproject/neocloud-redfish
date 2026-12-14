@@ -1,0 +1,29 @@
+Platform,Run profile,Attributed profile,Version,Pass,Warn,Fail,Not tested
+supermicro-as-a126gs-tnbr-hgx-b200,OCPNeocloudAccelerator.v0_6_0,OCP Service Baseline,1.0.0,187,0,54,459
+supermicro-as-a126gs-tnbr-hgx-b200,OCPNeocloudAccelerator.v0_6_0,OCPBaselineHardwareManagement,1.0.1,410,0,35,447
+supermicro-as-a126gs-tnbr-hgx-b200,OCPNeocloudAccelerator.v0_6_0,OCPNeocloudAccelerator,0.6.0,36729,0,43,12053
+supermicro-as-a126gs-tnbr-hgx-b200,OCPNeocloudAccelerator.v0_6_0,OCPNeocloudServiceCore,0.6.0,123,0,2,1415
+supermicro-as-a126gs-tnbr-hgx-b200,OCPNeocloudAccelerator.v0_6_0,OCPServerHardwareManagement,1.0.0,29,0,14,3
+supermicro-as-a126gs-tnbr-hgx-b200,OCPNeocloudAccelerator.v0_6_0,OCP_UBB_BaselineManagement,2.0.0,10310,0,318,1257
+supermicro-as-a126gs-tnbr-hgx-b200,OCPNeocloudAccelerator.v0_6_0,TOTAL,,47788,0,466,15634
+gigabyte-g894-ad1-hgx-b200,OCPNeocloudAccelerator.v0_6_0,OCP Service Baseline,1.0.0,197,0,61,382
+gigabyte-g894-ad1-hgx-b200,OCPNeocloudAccelerator.v0_6_0,OCPBaselineHardwareManagement,1.0.1,1120,0,99,516
+gigabyte-g894-ad1-hgx-b200,OCPNeocloudAccelerator.v0_6_0,OCPNeocloudAccelerator,0.6.0,36183,0,42,12043
+gigabyte-g894-ad1-hgx-b200,OCPNeocloudAccelerator.v0_6_0,OCPNeocloudServiceCore,0.6.0,163,0,2,818
+gigabyte-g894-ad1-hgx-b200,OCPNeocloudAccelerator.v0_6_0,OCPServerHardwareManagement,1.0.0,30,0,139,2
+gigabyte-g894-ad1-hgx-b200,OCPNeocloudAccelerator.v0_6_0,OCP_UBB_BaselineManagement,2.0.0,12810,0,2265,5557
+gigabyte-g894-ad1-hgx-b200,OCPNeocloudAccelerator.v0_6_0,TOTAL,,50503,0,2608,19318
+dell-xe9680-h100,OCPNeocloudAccelerator.v0_6_0,OCP Service Baseline,1.0.0,347,0,244,334
+dell-xe9680-h100,OCPNeocloudAccelerator.v0_6_0,OCPBaselineHardwareManagement,1.0.1,522,0,2,75
+dell-xe9680-h100,OCPNeocloudAccelerator.v0_6_0,OCPNeocloudAccelerator,0.6.0,7388,0,36,177
+dell-xe9680-h100,OCPNeocloudAccelerator.v0_6_0,OCPNeocloudServiceCore,0.6.0,127,0,0,204
+dell-xe9680-h100,OCPNeocloudAccelerator.v0_6_0,OCPServerHardwareManagement,1.0.0,24,0,20,2
+dell-xe9680-h100,OCPNeocloudAccelerator.v0_6_0,OCP_UBB_BaselineManagement,2.0.0,3544,0,343,155
+dell-xe9680-h100,OCPNeocloudAccelerator.v0_6_0,TOTAL,,11952,0,645,947
+lenovo-sr680a-v3-h200,OCPNeocloudAccelerator.v0_6_0,OCP Service Baseline,1.0.0,257,0,21,164
+lenovo-sr680a-v3-h200,OCPNeocloudAccelerator.v0_6_0,OCPBaselineHardwareManagement,1.0.1,538,1,14,61
+lenovo-sr680a-v3-h200,OCPNeocloudAccelerator.v0_6_0,OCPNeocloudAccelerator,0.6.0,13070,0,28,4324
+lenovo-sr680a-v3-h200,OCPNeocloudAccelerator.v0_6_0,OCPNeocloudServiceCore,0.6.0,84,0,0,333
+lenovo-sr680a-v3-h200,OCPNeocloudAccelerator.v0_6_0,OCPServerHardwareManagement,1.0.0,40,0,16,2
+lenovo-sr680a-v3-h200,OCPNeocloudAccelerator.v0_6_0,OCP_UBB_BaselineManagement,2.0.0,4985,0,352,511
+lenovo-sr680a-v3-h200,OCPNeocloudAccelerator.v0_6_0,TOTAL,,18974,1,431,5395
