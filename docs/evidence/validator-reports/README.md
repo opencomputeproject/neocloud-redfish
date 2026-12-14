@@ -8,9 +8,11 @@ four GPU platforms. Every run sent GET requests only and used Basic authenticati
 | Directory | Profiles run | Profile commit | Validator options |
 |---|---|---|---|
 | `2026-11-21/` | OCPNeocloudAccelerator 0.6.0 | `5547867` | `--authtype Basic --nooemcheck --timeout 60` |
+| `2026-12-14/` | OCPNeocloudServiceCore 0.6.0, OCPNeocloudPlatform 0.6.0, OCPNeocloudAccelerator 0.6.0 | `d0a6172` | `--authtype Basic --nooemcheck --timeout 60` through `tools/run-validator.sh all` |
 
 The 2026-11-21 runs used the profiles at commit `5547867`, which is the v0.6.0 draft before the five
-requirement scope changes.
+requirement scope changes. The 2026-12-14 runs used the profiles at commit `d0a6172`, which includes those
+changes.
 
 ## Files
 
@@ -79,6 +81,76 @@ This set has no host platform results, because the Accelerator profile does not 
 | Lenovo ThinkSystem SR680a V3 | OCPNeocloudAccelerator | OCPNeocloudServiceCore | 0.6.0 | 84 | 0 | 0 | 333 |
 | Lenovo ThinkSystem SR680a V3 | OCPNeocloudAccelerator | OCPServerHardwareManagement | 1.0.0 | 40 | 0 | 16 | 2 |
 | Lenovo ThinkSystem SR680a V3 | OCPNeocloudAccelerator | OCP_UBB_BaselineManagement | 2.0.0 | 4,985 | 0 | 352 | 511 |
+
+## 2026-12-14 set
+
+These runs used `tools/run-validator.sh all`, so each platform has one report for each of the three family
+profiles. The counts in this table are the validator's own summary for each run.
+
+These runs had not finished when this file was written, and their reports are not in the archives yet: Gigabyte G894-AD1-AAX5 (OCPNeocloudAccelerator); Lenovo ThinkSystem SR680a V3 (OCPNeocloudPlatform, OCPNeocloudAccelerator).
+
+| Platform | Profile run | Accelerators | BMC firmware | Redfish | NVIDIA HMC firmware | Pass | Warn | Fail | Not tested |
+|---|---|---|---|---|---|---:|---:|---:|---:|
+| Supermicro AS-A126GS-TNBR | OCPNeocloudServiceCore | 8× B200 180GB (HGX) | 01.11.04.03 | 1.22.2 | 26.04-1-ga38 | 3,548 | 0 | 105 | 3,251 |
+| Supermicro AS-A126GS-TNBR | OCPNeocloudPlatform | 8× B200 180GB (HGX) | 01.11.04.03 | 1.22.2 | 26.04-1-ga38 | 5,436 | 0 | 149 | 3,647 |
+| Supermicro AS-A126GS-TNBR | OCPNeocloudAccelerator | 8× B200 180GB (HGX) | 01.11.04.03 | 1.22.2 | 26.04-1-ga38 | 48,025 | 0 | 464 | 16,130 |
+| Gigabyte G894-AD1-AAX5 | OCPNeocloudServiceCore | 8× B200 180GB (HGX) | AMI 13.06.27 | 1.15.1 | 26.04-1-ga38 | 3,178 | 0 | 310 | 2,130 |
+| Gigabyte G894-AD1-AAX5 | OCPNeocloudPlatform | 8× B200 180GB (HGX) | AMI 13.06.27 | 1.15.1 | 26.04-1-ga38 | 7,295 | 0 | 504 | 3,382 |
+| Dell PowerEdge XE9680 | OCPNeocloudServiceCore | 8× H100 80GB | iDRAC9 7.20.80.50 | 1.20.1 | no HMC managers exposed | 1,935 | 0 | 275 | 722 |
+| Dell PowerEdge XE9680 | OCPNeocloudPlatform | 8× H100 80GB | iDRAC9 7.20.80.50 | 1.20.1 | no HMC managers exposed | 3,165 | 0 | 308 | 720 |
+| Dell PowerEdge XE9680 | OCPNeocloudAccelerator | 8× H100 80GB | iDRAC9 7.20.80.50 | 1.20.1 | no HMC managers exposed | 11,207 | 0 | 649 | 934 |
+| Lenovo ThinkSystem SR680a V3 | OCPNeocloudServiceCore | 8× H200 | XCC R3X332F 10.11 2026-03-03 | 1.22.0 | no HMC managers exposed | 1,683 | 1 | 53 | 779 |
+
+### Counts by attributed profile
+
+Each run also evaluates the profiles that its family profile requires, and the validator names one profile
+on each result row.
+
+| Platform | Profile run | Attributed profile | Version | Pass | Warn | Fail | Not tested |
+|---|---|---|---|---:|---:|---:|---:|
+| Supermicro AS-A126GS-TNBR | OCPNeocloudServiceCore | OCP Service Baseline | 1.0.0 | 498 | 0 | 54 | 459 |
+| Supermicro AS-A126GS-TNBR | OCPNeocloudServiceCore | OCPBaselineHardwareManagement | 1.1.0 | 2,101 | 0 | 35 | 530 |
+| Supermicro AS-A126GS-TNBR | OCPNeocloudServiceCore | OCPNeocloudServiceCore | 0.6.0 | 863 | 0 | 2 | 2,259 |
+| Supermicro AS-A126GS-TNBR | OCPNeocloudServiceCore | OCPServerHardwareManagement | 1.0.0 | 86 | 0 | 14 | 3 |
+| Supermicro AS-A126GS-TNBR | OCPNeocloudPlatform | OCP Service Baseline | 1.0.0 | 498 | 0 | 54 | 459 |
+| Supermicro AS-A126GS-TNBR | OCPNeocloudPlatform | OCPBaselineHardwareManagement | 1.1.0 | 2,101 | 0 | 35 | 502 |
+| Supermicro AS-A126GS-TNBR | OCPNeocloudPlatform | OCPNeocloudPlatform | 0.6.0 | 1,888 | 0 | 44 | 424 |
+| Supermicro AS-A126GS-TNBR | OCPNeocloudPlatform | OCPNeocloudServiceCore | 0.6.0 | 863 | 0 | 2 | 2,259 |
+| Supermicro AS-A126GS-TNBR | OCPNeocloudPlatform | OCPServerHardwareManagement | 1.0.0 | 86 | 0 | 14 | 3 |
+| Supermicro AS-A126GS-TNBR | OCPNeocloudAccelerator | OCP Service Baseline | 1.0.0 | 187 | 0 | 54 | 459 |
+| Supermicro AS-A126GS-TNBR | OCPNeocloudAccelerator | OCPBaselineHardwareManagement | 1.0.1 | 410 | 0 | 35 | 447 |
+| Supermicro AS-A126GS-TNBR | OCPNeocloudAccelerator | OCPNeocloudAccelerator | 0.6.0 | 36,746 | 0 | 3 | 12,225 |
+| Supermicro AS-A126GS-TNBR | OCPNeocloudAccelerator | OCPNeocloudServiceCore | 0.6.0 | 123 | 0 | 2 | 1,615 |
+| Supermicro AS-A126GS-TNBR | OCPNeocloudAccelerator | OCPServerHardwareManagement | 1.0.0 | 29 | 0 | 14 | 3 |
+| Supermicro AS-A126GS-TNBR | OCPNeocloudAccelerator | OCP_UBB_BaselineManagement | 2.0.0 | 10,530 | 0 | 356 | 1,381 |
+| Gigabyte G894-AD1-AAX5 | OCPNeocloudServiceCore | OCP Service Baseline | 1.0.0 | 421 | 0 | 62 | 385 |
+| Gigabyte G894-AD1-AAX5 | OCPNeocloudServiceCore | OCPBaselineHardwareManagement | 1.1.0 | 2,201 | 0 | 99 | 568 |
+| Gigabyte G894-AD1-AAX5 | OCPNeocloudServiceCore | OCPNeocloudServiceCore | 0.6.0 | 472 | 0 | 10 | 1,175 |
+| Gigabyte G894-AD1-AAX5 | OCPNeocloudServiceCore | OCPServerHardwareManagement | 1.0.0 | 84 | 0 | 139 | 2 |
+| Gigabyte G894-AD1-AAX5 | OCPNeocloudPlatform | OCP Service Baseline | 1.0.0 | 421 | 0 | 62 | 385 |
+| Gigabyte G894-AD1-AAX5 | OCPNeocloudPlatform | OCPBaselineHardwareManagement | 1.1.0 | 2,201 | 0 | 99 | 546 |
+| Gigabyte G894-AD1-AAX5 | OCPNeocloudPlatform | OCPNeocloudPlatform | 0.6.0 | 4,117 | 0 | 194 | 1,274 |
+| Gigabyte G894-AD1-AAX5 | OCPNeocloudPlatform | OCPNeocloudServiceCore | 0.6.0 | 472 | 0 | 10 | 1,175 |
+| Gigabyte G894-AD1-AAX5 | OCPNeocloudPlatform | OCPServerHardwareManagement | 1.0.0 | 84 | 0 | 139 | 2 |
+| Dell PowerEdge XE9680 | OCPNeocloudServiceCore | OCP Service Baseline | 1.0.0 | 642 | 0 | 253 | 342 |
+| Dell PowerEdge XE9680 | OCPNeocloudServiceCore | OCPBaselineHardwareManagement | 1.1.0 | 725 | 0 | 3 | 93 |
+| Dell PowerEdge XE9680 | OCPNeocloudServiceCore | OCPNeocloudServiceCore | 0.6.0 | 534 | 0 | 0 | 284 |
+| Dell PowerEdge XE9680 | OCPNeocloudServiceCore | OCPServerHardwareManagement | 1.0.0 | 34 | 0 | 19 | 3 |
+| Dell PowerEdge XE9680 | OCPNeocloudPlatform | OCP Service Baseline | 1.0.0 | 642 | 0 | 253 | 342 |
+| Dell PowerEdge XE9680 | OCPNeocloudPlatform | OCPBaselineHardwareManagement | 1.1.0 | 725 | 0 | 3 | 61 |
+| Dell PowerEdge XE9680 | OCPNeocloudPlatform | OCPNeocloudPlatform | 0.6.0 | 1,230 | 0 | 33 | 31 |
+| Dell PowerEdge XE9680 | OCPNeocloudPlatform | OCPNeocloudServiceCore | 0.6.0 | 534 | 0 | 0 | 284 |
+| Dell PowerEdge XE9680 | OCPNeocloudPlatform | OCPServerHardwareManagement | 1.0.0 | 34 | 0 | 19 | 2 |
+| Dell PowerEdge XE9680 | OCPNeocloudAccelerator | OCP Service Baseline | 1.0.0 | 351 | 0 | 252 | 342 |
+| Dell PowerEdge XE9680 | OCPNeocloudAccelerator | OCPBaselineHardwareManagement | 1.0.1 | 517 | 0 | 2 | 75 |
+| Dell PowerEdge XE9680 | OCPNeocloudAccelerator | OCPNeocloudAccelerator | 0.6.0 | 6,671 | 0 | 32 | 162 |
+| Dell PowerEdge XE9680 | OCPNeocloudAccelerator | OCPNeocloudServiceCore | 0.6.0 | 131 | 0 | 0 | 204 |
+| Dell PowerEdge XE9680 | OCPNeocloudAccelerator | OCPServerHardwareManagement | 1.0.0 | 24 | 0 | 19 | 2 |
+| Dell PowerEdge XE9680 | OCPNeocloudAccelerator | OCP_UBB_BaselineManagement | 2.0.0 | 3,513 | 0 | 344 | 149 |
+| Lenovo ThinkSystem SR680a V3 | OCPNeocloudServiceCore | OCP Service Baseline | 1.0.0 | 465 | 0 | 23 | 164 |
+| Lenovo ThinkSystem SR680a V3 | OCPNeocloudServiceCore | OCPBaselineHardwareManagement | 1.1.0 | 840 | 1 | 14 | 70 |
+| Lenovo ThinkSystem SR680a V3 | OCPNeocloudServiceCore | OCPNeocloudServiceCore | 0.6.0 | 327 | 0 | 0 | 543 |
+| Lenovo ThinkSystem SR680a V3 | OCPNeocloudServiceCore | OCPServerHardwareManagement | 1.0.0 | 51 | 0 | 16 | 2 |
 
 ## Redaction
 
