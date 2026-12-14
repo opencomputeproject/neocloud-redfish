@@ -87,8 +87,6 @@ This set has no host platform results, because the Accelerator profile does not 
 These runs used `tools/run-validator.sh all`, so each platform has one report for each of the three family
 profiles. The counts in this table are the validator's own summary for each run.
 
-These runs had not finished when this file was written, and their reports are not in the archives yet: Gigabyte G894-AD1-AAX5 (OCPNeocloudAccelerator); Lenovo ThinkSystem SR680a V3 (OCPNeocloudPlatform, OCPNeocloudAccelerator).
-
 | Platform | Profile run | Accelerators | BMC firmware | Redfish | NVIDIA HMC firmware | Pass | Warn | Fail | Not tested |
 |---|---|---|---|---|---|---:|---:|---:|---:|
 | Supermicro AS-A126GS-TNBR | OCPNeocloudServiceCore | 8× B200 180GB (HGX) | 01.11.04.03 | 1.22.2 | 26.04-1-ga38 | 3,548 | 0 | 105 | 3,251 |
@@ -96,10 +94,13 @@ These runs had not finished when this file was written, and their reports are no
 | Supermicro AS-A126GS-TNBR | OCPNeocloudAccelerator | 8× B200 180GB (HGX) | 01.11.04.03 | 1.22.2 | 26.04-1-ga38 | 48,025 | 0 | 464 | 16,130 |
 | Gigabyte G894-AD1-AAX5 | OCPNeocloudServiceCore | 8× B200 180GB (HGX) | AMI 13.06.27 | 1.15.1 | 26.04-1-ga38 | 3,178 | 0 | 310 | 2,130 |
 | Gigabyte G894-AD1-AAX5 | OCPNeocloudPlatform | 8× B200 180GB (HGX) | AMI 13.06.27 | 1.15.1 | 26.04-1-ga38 | 7,295 | 0 | 504 | 3,382 |
+| Gigabyte G894-AD1-AAX5 | OCPNeocloudAccelerator | 8× B200 180GB (HGX) | AMI 13.06.27 | 1.15.1 | 26.04-1-ga38 | 50,531 | 0 | 2,569 | 19,524 |
 | Dell PowerEdge XE9680 | OCPNeocloudServiceCore | 8× H100 80GB | iDRAC9 7.20.80.50 | 1.20.1 | no HMC managers exposed | 1,935 | 0 | 275 | 722 |
 | Dell PowerEdge XE9680 | OCPNeocloudPlatform | 8× H100 80GB | iDRAC9 7.20.80.50 | 1.20.1 | no HMC managers exposed | 3,165 | 0 | 308 | 720 |
 | Dell PowerEdge XE9680 | OCPNeocloudAccelerator | 8× H100 80GB | iDRAC9 7.20.80.50 | 1.20.1 | no HMC managers exposed | 11,207 | 0 | 649 | 934 |
 | Lenovo ThinkSystem SR680a V3 | OCPNeocloudServiceCore | 8× H200 | XCC R3X332F 10.11 2026-03-03 | 1.22.0 | no HMC managers exposed | 1,683 | 1 | 53 | 779 |
+| Lenovo ThinkSystem SR680a V3 | OCPNeocloudPlatform | 8× H200 | XCC R3X332F 10.11 2026-03-03 | 1.22.0 | no HMC managers exposed | 4,253 | 1 | 63 | 1,144 |
+| Lenovo ThinkSystem SR680a V3 | OCPNeocloudAccelerator | 8× H200 | XCC R3X332F 10.11 2026-03-03 | 1.22.0 | no HMC managers exposed | 18,974 | 1 | 431 | 5,409 |
 
 ### Counts by attributed profile
 
@@ -132,6 +133,12 @@ on each result row.
 | Gigabyte G894-AD1-AAX5 | OCPNeocloudPlatform | OCPNeocloudPlatform | 0.6.0 | 4,117 | 0 | 194 | 1,274 |
 | Gigabyte G894-AD1-AAX5 | OCPNeocloudPlatform | OCPNeocloudServiceCore | 0.6.0 | 472 | 0 | 10 | 1,175 |
 | Gigabyte G894-AD1-AAX5 | OCPNeocloudPlatform | OCPServerHardwareManagement | 1.0.0 | 84 | 0 | 139 | 2 |
+| Gigabyte G894-AD1-AAX5 | OCPNeocloudAccelerator | OCP Service Baseline | 1.0.0 | 205 | 0 | 61 | 385 |
+| Gigabyte G894-AD1-AAX5 | OCPNeocloudAccelerator | OCPBaselineHardwareManagement | 1.0.1 | 1,120 | 0 | 99 | 516 |
+| Gigabyte G894-AD1-AAX5 | OCPNeocloudAccelerator | OCPNeocloudAccelerator | 0.6.0 | 36,197 | 0 | 2 | 12,215 |
+| Gigabyte G894-AD1-AAX5 | OCPNeocloudAccelerator | OCPNeocloudServiceCore | 0.6.0 | 163 | 0 | 2 | 823 |
+| Gigabyte G894-AD1-AAX5 | OCPNeocloudAccelerator | OCPServerHardwareManagement | 1.0.0 | 30 | 0 | 139 | 2 |
+| Gigabyte G894-AD1-AAX5 | OCPNeocloudAccelerator | OCP_UBB_BaselineManagement | 2.0.0 | 12,816 | 0 | 2,266 | 5,583 |
 | Dell PowerEdge XE9680 | OCPNeocloudServiceCore | OCP Service Baseline | 1.0.0 | 642 | 0 | 253 | 342 |
 | Dell PowerEdge XE9680 | OCPNeocloudServiceCore | OCPBaselineHardwareManagement | 1.1.0 | 725 | 0 | 3 | 93 |
 | Dell PowerEdge XE9680 | OCPNeocloudServiceCore | OCPNeocloudServiceCore | 0.6.0 | 534 | 0 | 0 | 284 |
@@ -151,6 +158,17 @@ on each result row.
 | Lenovo ThinkSystem SR680a V3 | OCPNeocloudServiceCore | OCPBaselineHardwareManagement | 1.1.0 | 840 | 1 | 14 | 70 |
 | Lenovo ThinkSystem SR680a V3 | OCPNeocloudServiceCore | OCPNeocloudServiceCore | 0.6.0 | 327 | 0 | 0 | 543 |
 | Lenovo ThinkSystem SR680a V3 | OCPNeocloudServiceCore | OCPServerHardwareManagement | 1.0.0 | 51 | 0 | 16 | 2 |
+| Lenovo ThinkSystem SR680a V3 | OCPNeocloudPlatform | OCP Service Baseline | 1.0.0 | 465 | 0 | 23 | 164 |
+| Lenovo ThinkSystem SR680a V3 | OCPNeocloudPlatform | OCPBaselineHardwareManagement | 1.1.0 | 840 | 1 | 14 | 70 |
+| Lenovo ThinkSystem SR680a V3 | OCPNeocloudPlatform | OCPNeocloudPlatform | 0.6.0 | 2,570 | 0 | 10 | 365 |
+| Lenovo ThinkSystem SR680a V3 | OCPNeocloudPlatform | OCPNeocloudServiceCore | 0.6.0 | 327 | 0 | 0 | 543 |
+| Lenovo ThinkSystem SR680a V3 | OCPNeocloudPlatform | OCPServerHardwareManagement | 1.0.0 | 51 | 0 | 16 | 2 |
+| Lenovo ThinkSystem SR680a V3 | OCPNeocloudAccelerator | OCP Service Baseline | 1.0.0 | 257 | 0 | 21 | 164 |
+| Lenovo ThinkSystem SR680a V3 | OCPNeocloudAccelerator | OCPBaselineHardwareManagement | 1.0.1 | 538 | 1 | 14 | 61 |
+| Lenovo ThinkSystem SR680a V3 | OCPNeocloudAccelerator | OCPNeocloudAccelerator | 0.6.0 | 13,070 | 0 | 28 | 4,338 |
+| Lenovo ThinkSystem SR680a V3 | OCPNeocloudAccelerator | OCPNeocloudServiceCore | 0.6.0 | 84 | 0 | 0 | 333 |
+| Lenovo ThinkSystem SR680a V3 | OCPNeocloudAccelerator | OCPServerHardwareManagement | 1.0.0 | 40 | 0 | 16 | 2 |
+| Lenovo ThinkSystem SR680a V3 | OCPNeocloudAccelerator | OCP_UBB_BaselineManagement | 2.0.0 | 4,985 | 0 | 352 | 511 |
 
 ## Redaction
 
@@ -178,5 +196,9 @@ was kept because it does not identify the hardware.
 - "Not tested" is the validator's SKIP result. It usually means the resource or property is absent, or a
   use case did not apply.
 - The validator checks at most 20 entries for each log service.
+- The validator could not read some resources, and the console output lists each one as `Could not access`.
+  On the Supermicro unit, the read-only account received HTTP 403 on 18 resources in each 2026-12-14 run,
+  including `Systems/1/Bios`, `Systems/1/SecureBoot` and the certificate collections. The other unreadable
+  resources returned HTTP 404.
 - One unit of each platform was tested, so a result describes that firmware combination and may differ on
   other firmware.

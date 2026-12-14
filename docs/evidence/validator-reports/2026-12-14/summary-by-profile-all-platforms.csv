@@ -28,6 +28,13 @@ gigabyte-g894-ad1-hgx-b200,OCPNeocloudPlatform.v0_6_0,OCPNeocloudPlatform,0.6.0,
 gigabyte-g894-ad1-hgx-b200,OCPNeocloudPlatform.v0_6_0,OCPNeocloudServiceCore,0.6.0,472,0,10,1175
 gigabyte-g894-ad1-hgx-b200,OCPNeocloudPlatform.v0_6_0,OCPServerHardwareManagement,1.0.0,84,0,139,2
 gigabyte-g894-ad1-hgx-b200,OCPNeocloudPlatform.v0_6_0,TOTAL,,7295,0,504,3382
+gigabyte-g894-ad1-hgx-b200,OCPNeocloudAccelerator.v0_6_0,OCP Service Baseline,1.0.0,205,0,61,385
+gigabyte-g894-ad1-hgx-b200,OCPNeocloudAccelerator.v0_6_0,OCPBaselineHardwareManagement,1.0.1,1120,0,99,516
+gigabyte-g894-ad1-hgx-b200,OCPNeocloudAccelerator.v0_6_0,OCPNeocloudAccelerator,0.6.0,36197,0,2,12215
+gigabyte-g894-ad1-hgx-b200,OCPNeocloudAccelerator.v0_6_0,OCPNeocloudServiceCore,0.6.0,163,0,2,823
+gigabyte-g894-ad1-hgx-b200,OCPNeocloudAccelerator.v0_6_0,OCPServerHardwareManagement,1.0.0,30,0,139,2
+gigabyte-g894-ad1-hgx-b200,OCPNeocloudAccelerator.v0_6_0,OCP_UBB_BaselineManagement,2.0.0,12816,0,2266,5583
+gigabyte-g894-ad1-hgx-b200,OCPNeocloudAccelerator.v0_6_0,TOTAL,,50531,0,2569,19524
 dell-xe9680-h100,OCPNeocloudServiceCore.v0_6_0,OCP Service Baseline,1.0.0,642,0,253,342
 dell-xe9680-h100,OCPNeocloudServiceCore.v0_6_0,OCPBaselineHardwareManagement,1.1.0,725,0,3,93
 dell-xe9680-h100,OCPNeocloudServiceCore.v0_6_0,OCPNeocloudServiceCore,0.6.0,534,0,0,284
@@ -51,3 +58,16 @@ lenovo-sr680a-v3-h200,OCPNeocloudServiceCore.v0_6_0,OCPBaselineHardwareManagemen
 lenovo-sr680a-v3-h200,OCPNeocloudServiceCore.v0_6_0,OCPNeocloudServiceCore,0.6.0,327,0,0,543
 lenovo-sr680a-v3-h200,OCPNeocloudServiceCore.v0_6_0,OCPServerHardwareManagement,1.0.0,51,0,16,2
 lenovo-sr680a-v3-h200,OCPNeocloudServiceCore.v0_6_0,TOTAL,,1683,1,53,779
+lenovo-sr680a-v3-h200,OCPNeocloudPlatform.v0_6_0,OCP Service Baseline,1.0.0,465,0,23,164
+lenovo-sr680a-v3-h200,OCPNeocloudPlatform.v0_6_0,OCPBaselineHardwareManagement,1.1.0,840,1,14,70
+lenovo-sr680a-v3-h200,OCPNeocloudPlatform.v0_6_0,OCPNeocloudPlatform,0.6.0,2570,0,10,365
+lenovo-sr680a-v3-h200,OCPNeocloudPlatform.v0_6_0,OCPNeocloudServiceCore,0.6.0,327,0,0,543
+lenovo-sr680a-v3-h200,OCPNeocloudPlatform.v0_6_0,OCPServerHardwareManagement,1.0.0,51,0,16,2
+lenovo-sr680a-v3-h200,OCPNeocloudPlatform.v0_6_0,TOTAL,,4253,1,63,1144
+lenovo-sr680a-v3-h200,OCPNeocloudAccelerator.v0_6_0,OCP Service Baseline,1.0.0,257,0,21,164
+lenovo-sr680a-v3-h200,OCPNeocloudAccelerator.v0_6_0,OCPBaselineHardwareManagement,1.0.1,538,1,14,61
+lenovo-sr680a-v3-h200,OCPNeocloudAccelerator.v0_6_0,OCPNeocloudAccelerator,0.6.0,13070,0,28,4338
+lenovo-sr680a-v3-h200,OCPNeocloudAccelerator.v0_6_0,OCPNeocloudServiceCore,0.6.0,84,0,0,333
+lenovo-sr680a-v3-h200,OCPNeocloudAccelerator.v0_6_0,OCPServerHardwareManagement,1.0.0,40,0,16,2
+lenovo-sr680a-v3-h200,OCPNeocloudAccelerator.v0_6_0,OCP_UBB_BaselineManagement,2.0.0,4985,0,352,511
+lenovo-sr680a-v3-h200,OCPNeocloudAccelerator.v0_6_0,TOTAL,,18974,1,431,5409
